@@ -261,10 +261,61 @@
                                 <p class="text-xs text-slate-400 mt-2">Verification in progress</p>
                             </div>
                         </div>
+
+                        <!-- Additional Verification & Transfer Status Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                            <!-- Payment Process Complete -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Payment Process</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">Completed Date: 07/12/2026</p>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                    Complete on 07/12/2026
+                                </span>
+                            </div>
+
+                            <!-- Bank Transfer Status -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Bank Transfer</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">Transfer Desk</p>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-100 text-amber-800 border border-amber-300 shrink-0">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                    Under Process
+                                </span>
+                            </div>
+
+                            <!-- Guarantor Verification -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Guarantor Verification</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">Document Check</p>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-red-100 text-red-800 border border-red-200 shrink-0">
+                                    <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                                    Failed
+                                </span>
+                            </div>
+
+                            <!-- Caste Certificate -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Caste Certificate</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">Document Check</p>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-red-100 text-red-800 border border-red-200 shrink-0">
+                                    <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                                    Failed
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Refund Timeline Notice Box -->
+                <!-- Refund Timeline Notice Box (Working Daily Counter) -->
                 <div class="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 border-y border-r border-amber-200 rounded-r-2xl rounded-l-md p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-4">
                     <div class="bg-amber-500 text-white p-3 rounded-xl shrink-0 shadow-sm">
                         <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -274,14 +325,15 @@
                     <div class="flex-grow">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-200/70 px-2.5 py-0.5 rounded">
-                                Official Refund Notice
+                                Login Fees Refund Counter
                             </span>
+                            <span id="refundTargetDate" class="text-xs font-semibold text-slate-600"></span>
                         </div>
-                        <h3 class="text-lg sm:text-xl font-extrabold text-navy-900 mt-1">
+                        <h3 id="refundDaysRemaining" class="text-lg sm:text-xl font-extrabold text-navy-900 mt-1">
                             20 Days Remaining
                         </h3>
-                        <p class="text-sm text-slate-700 mt-0.5">
-                            After 20 days, refund will be initiated automatically to the registered source account.
+                        <p id="refundCounterNote" class="text-sm text-slate-700 mt-0.5">
+                            After 20 days, Login Fees refund will be initiated automatically to the registered source account.
                         </p>
                     </div>
                 </div>
@@ -352,10 +404,47 @@
             const errorMessage = document.getElementById('errorMessage');
             const logoutBtn = document.getElementById('logoutBtn');
             const printBtn = document.getElementById('printBtn');
+            const refundDaysRemainingEl = document.getElementById('refundDaysRemaining');
+            const refundTargetDateEl = document.getElementById('refundTargetDate');
+            const refundCounterNoteEl = document.getElementById('refundCounterNote');
 
             // Authorized credentials (case-insensitive comparison)
             const VALID_NAME = 'kulwant singh';
             const VALID_CODE = '44drf';
+
+            // Login Fees 20-Day Daily Refund Counter Logic
+            const REFUND_TOTAL_DAYS = 20;
+            const STORAGE_KEY_START = 'kulwantLoginFeeRefundStart';
+
+            function updateRefundCounter() {
+                let startTime = localStorage.getItem(STORAGE_KEY_START);
+                if (!startTime) {
+                    startTime = Date.now();
+                    localStorage.setItem(STORAGE_KEY_START, String(startTime));
+                } else {
+                    startTime = Number(startTime);
+                }
+
+                const msPerDay = 24 * 60 * 60 * 1000;
+                const endTime = startTime + REFUND_TOTAL_DAYS * msPerDay;
+                const remainingMs = endTime - Date.now();
+                const targetDateStr = new Date(endTime).toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+
+                refundTargetDateEl.textContent = 'Refund Date: ' + targetDateStr;
+
+                if (remainingMs <= 0) {
+                    refundDaysRemainingEl.textContent = '0 Days Remaining — Refund Initiated';
+                    refundCounterNoteEl.textContent = '20-day period completed. Login Fees (₹351/-) refund has been initiated to the registered source account.';
+                } else {
+                    const daysLeft = Math.ceil(remainingMs / msPerDay);
+                    refundDaysRemainingEl.textContent = daysLeft + (daysLeft === 1 ? ' Day Remaining' : ' Days Remaining');
+                    refundCounterNoteEl.textContent = 'After 20 days, Login Fees refund will be initiated automatically to the registered source account.';
+                }
+            }
 
             /**
              * Displays an inline error message on the verification form.
@@ -390,7 +479,8 @@
                     }
 
                     if (enteredName === VALID_NAME && enteredCode === VALID_CODE) {
-                        // Switch to Dashboard view
+                        // Update daily refund counter and switch to Dashboard view
+                        updateRefundCounter();
                         loginSection.classList.add('hidden');
                         dashboardSection.classList.remove('hidden');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -401,6 +491,9 @@
                     showError('An unexpected error occurred during verification. Please try again.');
                 }
             });
+
+            // Keep counter synced automatically if page stays open
+            setInterval(updateRefundCounter, 60 * 1000);
 
             // Clear error when user starts typing again
             customerNameInput.addEventListener('input', hideError);
