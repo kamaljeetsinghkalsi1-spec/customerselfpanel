@@ -280,11 +280,11 @@
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3">
                                 <div>
                                     <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Bank Transfer</p>
-                                    <p class="text-xs text-slate-400 mt-0.5">Transfer Desk</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">19/12/2026 11:20:12</p>
                                 </div>
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-100 text-amber-800 border border-amber-300 shrink-0">
                                     <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                                    Under Process
+                                    19/12/2026 11:20:12
                                 </span>
                             </div>
 
@@ -294,16 +294,16 @@
                                     <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Guarantor Verification</p>
                                     <p class="text-xs text-slate-400 mt-0.5">Document Check</p>
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-red-100 text-red-800 border border-red-200 shrink-0">
-                                    <span class="w-2 h-2 rounded-full bg-red-600"></span>
-                                    Failed
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                    Done
                                 </span>
                             </div>
 
                             <!-- Caste Certificate -->
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3">
                                 <div>
-                                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Caste Certificate</p>
+                                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Caste Certificate Verification</p>
                                     <p class="text-xs text-slate-400 mt-0.5">Document Check</p>
                                 </div>
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-red-100 text-red-800 border border-red-200 shrink-0">
@@ -447,8 +447,8 @@
             }
 
             /**
-             * Displays an inline error message on the verification form.
-             * @param {string} msg - The error message to display.
+- Displays an inline error message on the verification form.
+- @param {string} msg - The error message to display.
              */
             function showError(msg) {
                 errorMessage.textContent = msg;
@@ -456,14 +456,14 @@
             }
 
             /**
-             * Hides the inline error message.
+- Hides the inline error message.
              */
             function hideError() {
                 errorBox.classList.add('hidden');
             }
 
             /**
-             * Handles form submission and validates customer credentials.
+- Handles form submission and validates customer credentials.
              */
             verificationForm.addEventListener('submit', function (event) {
                 event.preventDefault();
@@ -500,7 +500,7 @@
             verificationCodeInput.addEventListener('input', hideError);
 
             /**
-             * Handles Logout: resets form and returns to verification screen.
+- Handles Logout: resets form and returns to verification screen.
              */
             logoutBtn.addEventListener('click', function () {
                 verificationForm.reset();
@@ -511,7 +511,7 @@
             });
 
             /**
-             * Handles Print Receipt / Status action.
+- Handles Print Receipt / Status action.
              */
             printBtn.addEventListener('click', function () {
                 window.print();
